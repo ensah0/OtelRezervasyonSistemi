@@ -46,7 +46,6 @@ class ReservationPage:
         self.load_reservations()
         self.clear_form()
 
-    # Tablo ayarları
     def setup_table(self):
 
         self.table.setColumnCount(9)
@@ -64,7 +63,6 @@ class ReservationPage:
 
         self.table.itemSelectionChanged.connect(self.select_reservation)
 
-    # Sütun başlıklarını etkin dilde yaz
     def retranslate(self):
 
         self.table.setHorizontalHeaderLabels([
@@ -98,14 +96,11 @@ class ReservationPage:
             self.show_total
         )
 
-    # Rezervasyonları tabloya yükle
     def load_reservations(self):
 
-        # Arama kutusu doluysa süzgeç korunur
         self.search(self.ui.txtSearchReservation.text())
         self.on_change()
 
-    # Verilen rezervasyonları tabloya yaz
     def fill_table(self, reservations):
 
         self.table.setRowCount(0)
@@ -138,7 +133,6 @@ class ReservationPage:
 
                 self.table.setItem(row, column, item)
 
-    # Rezervasyon arama
     def search(self, text):
 
         text = fold(text)
@@ -154,7 +148,6 @@ class ReservationPage:
             ]))
         ])
 
-    # Tarih veya kişi sayısı değişince uygun odaları yenile
     def stay_changed(self):
 
         if self.loading:
@@ -175,13 +168,11 @@ class ReservationPage:
         )
         self.show_total()
 
-    # Formdaki seçime göre tutarı göster
     def show_total(self):
 
         number = self.ui.cmbReservationRoom.currentData()
 
         if self.selected and number == self.selected.get("room_number"):
-            # Oda değişmedikçe anlaşılan fiyat geçerlidir
             price = get_nightly_price(self.selected)
         elif number in self.rooms:
             price = float(self.rooms[number].get("price", 0))
@@ -191,7 +182,6 @@ class ReservationPage:
 
         self.ui.lblReservationTotal.setText(price_text(self.ui, price))
 
-    # Yalnızca seçili rezervasyonun durumuna uygun işlemler açık olsun
     def update_actions(self):
 
         status = self.selected.get("status") if self.selected else None
@@ -208,7 +198,6 @@ class ReservationPage:
         self.ui.btnCheckOut.setEnabled(staying)
         self.ui.btnCancelReservation.setEnabled(booked)
 
-        # Konuk oteldeyken müşteri, oda ve giriş tarihi sabittir
         for widget in (
             self.ui.cmbReservationCustomer,
             self.ui.cmbReservationRoom,
@@ -221,7 +210,6 @@ class ReservationPage:
         ):
             widget.setEnabled(new or booked or staying)
 
-    # Formdaki bilgileri oku; eksikse uyarıp None döndür
     def read_form(self):
 
         customer_id = selected_customer(self.ui.cmbReservationCustomer)
@@ -245,7 +233,6 @@ class ReservationPage:
             self.ui.spinGuestCount.value()
         )
 
-    # İşlem sonucunu göster; başarılıysa listeyi ve formu yenile
     def finish(self, result, message):
 
         if result:
@@ -261,7 +248,6 @@ class ReservationPage:
             self.ui, title, text, QMessageBox.Yes | QMessageBox.No
         ) == QMessageBox.Yes
 
-    # Rezervasyon ekle
     def add(self):
 
         values = self.read_form()
@@ -269,7 +255,6 @@ class ReservationPage:
         if values:
             self.finish(*add_reservation(*values))
 
-    # Rezervasyon güncelle
     def update(self):
 
         values = self.read_form() if self.selected else None
@@ -277,13 +262,11 @@ class ReservationPage:
         if values:
             self.finish(*update_reservation(self.selected["_id"], *values))
 
-    # Konuk geldi
     def check_in(self):
 
         if self.selected:
             self.finish(*check_in_guest(self.selected["_id"]))
 
-    # Konuk ayrılıyor: önce kalınan geceye göre tutarı göster
     def check_out(self):
 
         if not self.selected:
@@ -301,7 +284,6 @@ class ReservationPage:
         )):
             self.finish(*check_out_guest(self.selected["_id"]))
 
-    # Rezervasyonu silmeden iptal et
     def cancel(self):
 
         if self.selected and self.confirm(
@@ -310,7 +292,6 @@ class ReservationPage:
         ):
             self.finish(*cancel_reservation(self.selected["_id"]))
 
-    # Rezervasyon sil
     def delete(self):
 
         if self.selected and self.confirm(
@@ -319,7 +300,6 @@ class ReservationPage:
         ):
             self.finish(*delete_reservation(self.selected["_id"]))
 
-    # Tablodan rezervasyon seç
     def select_reservation(self):
 
         row = self.table.currentRow()
@@ -336,14 +316,12 @@ class ReservationPage:
 
         self.selected = reservation
 
-        # Alanlar doldurulurken oda listesi tekrar tekrar yenilenmesin
         self.loading = True
 
         customers = self.ui.cmbReservationCustomer
         index = customers.findData(reservation.get("customer_id"))
         customers.setCurrentIndex(index)
 
-        # Müşteri kaydı silinmiş eski rezervasyon
         if index < 0:
             customers.setEditText(reservation.get("customer_name", ""))
 
@@ -361,7 +339,6 @@ class ReservationPage:
         self.loading = False
         self.load_rooms()
 
-        # Rezervasyonun kendi odası listede yoksa da gösterilir
         rooms = self.ui.cmbReservationRoom
         number = reservation.get("room_number", "")
 
@@ -373,7 +350,6 @@ class ReservationPage:
         self.show_total()
         self.update_actions()
 
-    # Formu temizle
     def clear_form(self):
 
         self.selected = None
@@ -391,7 +367,6 @@ class ReservationPage:
         self.load_rooms()
         self.update_actions()
 
-    # Verilen rezervasyonu tabloda seç
     def show_reservation(self, reservation_id):
 
         self.ui.txtSearchReservation.clear()

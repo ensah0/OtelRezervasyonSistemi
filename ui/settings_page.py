@@ -89,14 +89,12 @@ class SettingsPage:
 
         self.show_prices()
 
-    # Oda tipi fiyatlarını seçili para biriminde göster
     def show_prices(self):
 
         for room_type, price in get_room_prices().items():
             self.price_texts[room_type] = currency.edit_text(price)
             self.price_inputs[room_type].setText(self.price_texts[room_type])
 
-    # Fiyat kutularını TL olarak oku; hatalı giriş ValueError verir
     def read_prices(self):
 
         saved = get_room_prices()
@@ -106,7 +104,6 @@ class SettingsPage:
 
             text = widget.text().strip()
 
-            # Dokunulmayan fiyatı kur yuvarlaması bozmasın
             if text == self.price_texts[room_type]:
                 prices[room_type] = saved[room_type]
             else:
@@ -125,7 +122,6 @@ class SettingsPage:
             tr("Geçerli ve sıfırdan büyük bir fiyat giriniz.")
         )
 
-    # Yüzdeyi bütün kutulara uygula; Kaydet'e basılana kadar odalar değişmez
     def apply_price_change(self):
 
         try:
@@ -148,7 +144,6 @@ class SettingsPage:
 
             self.price_inputs[room_type].setText(currency.edit_text(price))
 
-        # Aynı yüzde yanlışlıkla ikinci kez uygulanmasın
         self.ui.spinPriceChange.setValue(0)
 
     def save_prices(self):
@@ -176,7 +171,6 @@ class SettingsPage:
 
         QMessageBox.information(self.ui, tr("Başarılı"), message)
 
-    # Kayıtlı dil, para birimi ve temayı seçim kutularına yükle
     def load_preferences(self):
 
         settings = get_settings()
@@ -191,7 +185,6 @@ class SettingsPage:
 
         self.show_exchange_rate()
 
-    # Kur alanı yalnızca döviz seçiliyken görünür
     def show_exchange_rate(self):
 
         code = self.ui.cmbCurrency.currentData()[:3]
@@ -209,7 +202,6 @@ class SettingsPage:
             tr("1 {} kaç ₺? Örn. 40,50").format(code)
         )
 
-    # Sistem tercihlerini kaydet ve hemen uygula
     def save_preferences(self):
 
         code = self.ui.cmbCurrency.currentData()[:3]
@@ -233,7 +225,6 @@ class SettingsPage:
             rate
         )
 
-        # Dil, tema ve para birimi yumuşak geçişle değişir
         animations.transition(
             self.ui, self.ui, self.apply_preferences, slide=0, duration=400
         )
@@ -244,13 +235,11 @@ class SettingsPage:
             tr("Ayarlar kaydedildi.")
         )
 
-    # Kayıtlı tercihleri bütün uygulamaya uygula
     def apply_preferences(self):
 
         settings = get_settings()
         code = settings.get("currency", "TRY")
 
-        # Yazılıp henüz kaydedilmemiş fiyat, para birimi aynıysa korunur
         old_symbol = currency.symbol()
         edited = any(
             widget.text() != self.price_texts[room_type]
@@ -328,7 +317,6 @@ class SettingsPage:
         self.ui.txtNewPassword.clear()
         self.ui.txtConfirmPassword.clear()
 
-    # Giriş yapan hesabı etkin kullanıcı yap
     def set_user(self, username):
 
         self.username = username
@@ -339,7 +327,6 @@ class SettingsPage:
         user = get_user(self.username) or {}
         return "Admin" if user.get("role") == "admin" else tr("Personel")
 
-    # Ana sayfadaki karşılama yazısı
     def show_welcome(self):
 
         name = self.username[:1].upper() + self.username[1:]

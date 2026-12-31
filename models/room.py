@@ -6,7 +6,6 @@ from models.reservation import (
 )
 
 
-# Oda ekleme
 def add_room(room_number, room_type, capacity, price, status, description):
 
     if rooms_collection.find_one({"room_number": room_number}):
@@ -26,18 +25,15 @@ def add_room(room_number, room_type, capacity, price, status, description):
     return True
 
 
-# "9" odası "10"dan önce gelsin
 def _room_order(room):
     number = str(room.get("room_number", ""))
     return (0, int(number), "") if number.isdecimal() else (1, 0, number)
 
 
-# Bütün odaları getir
 def get_all_rooms():
     return sorted(rooms_collection.find(), key=_room_order)
 
 
-# Verilen tarihlerde bu kadar kişiyi alabilecek odalar
 def get_available_rooms(check_in, check_out, guest_count, exclude_id=None):
 
     if check_in >= check_out:
@@ -53,7 +49,6 @@ def get_available_rooms(check_in, check_out, guest_count, exclude_id=None):
     ]
 
 
-# Açık rezervasyonlarla çelişen değişiklik: (hata, uyarı)
 def check_room_change(room_number, capacity, status):
 
     today = today_text()
@@ -76,7 +71,6 @@ def check_room_change(room_number, capacity, status):
     return None, None
 
 
-# Oda güncelleme
 def update_room(room_number, room_type, capacity, price, status, description):
 
     room = rooms_collection.find_one({"room_number": room_number})
@@ -84,7 +78,6 @@ def update_room(room_number, room_type, capacity, price, status, description):
     if not room or check_room_change(room_number, capacity, status)[0]:
         return False
 
-    # İçinde konuk olan oda, çıkış yapılana kadar dolu kalır
     if is_room_in_use(room_number):
         status = "Dolu"
 
@@ -105,10 +98,8 @@ def update_room(room_number, room_type, capacity, price, status, description):
     return result.matched_count > 0
 
 
-# Oda silme
 def delete_room(room_number):
 
-    # Süren veya gelecekteki rezervasyonu olan oda silinmez
     if has_active_reservation({"room_number": room_number}):
         return False
 
@@ -119,7 +110,6 @@ def delete_room(room_number):
     return result.deleted_count > 0
 
 
-# Temizliği biten odayı boşa çıkar
 def finish_cleaning(room_number):
 
     result = rooms_collection.update_one(
@@ -130,7 +120,6 @@ def finish_cleaning(room_number):
     return result.matched_count > 0
 
 
-# Oda istatistikleri
 def get_room_statistics():
 
     count = rooms_collection.count_documents

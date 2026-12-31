@@ -24,7 +24,6 @@ def localize(text):
     return text.translate(str.maketrans(",.", ".,"))
 
 
-# Veritabanındaki tutarlar TL'dir. rates verilirse o günkü kur kullanılır.
 def convert(value, rates=None):
     rate = _rate if _code == "TRY" else (rates or {}).get(_code, _rate)
     return float(value or 0) / rate
@@ -44,7 +43,6 @@ def edit_text(value):
     return localize(text)
 
 
-# "1500.50", "1.500,50" ve "1.500" doğru okunur
 def parse_price(text):
     text = text.strip().replace(" ", "")
     group, decimal = (",", ".") if i18n.language == "English" else (".", ",")
@@ -61,7 +59,6 @@ def parse_price(text):
     return float(text)
 
 
-# Kurda hem 40,50 hem 40.50 kabul edilir
 def parse_rate(text):
     number = float(text.strip().replace(",", "."))
     if not 0 < number < 1e9:

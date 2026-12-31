@@ -11,26 +11,20 @@ from database import (
     settings_collection
 )
 
-# Rezervasyonun yaşam döngüsü:
-#   Beklemede -> Konaklıyor -> Tamamlandı
-#   Beklemede -> İptal
 WAITING = "Beklemede"
 STAYING = "Konaklıyor"
 COMPLETED = "Tamamlandı"
 CANCELLED = "İptal"
 
-# Odayı artık tutmayan durumlar
 CLOSED = [COMPLETED, CANCELLED]
 
 
-# İki bilgisayar aynı anda kayıt yapıp aynı odayı satamasın
 def locked(action):
 
     @wraps(action)
     def wrapper(*args, **kwargs):
         key = {"_id": "booking_lock"}
         now = datetime.now()
-        # Yarıda kalmış eski kilit temizlenir
         settings_collection.delete_one(
             {**key, "until": {"$lt": now}}
         )
@@ -52,7 +46,6 @@ def today_text():
     return datetime.now().strftime("%Y-%m-%d")
 
 
-# İki tarih arasındaki gece sayısı
 def count_nights(check_in, check_out):
 
     start = datetime.strptime(check_in, "%Y-%m-%d")
@@ -61,13 +54,11 @@ def count_nights(check_in, check_out):
     return (end - start).days
 
 
-# Rezervasyonun yapıldığı günkü gecelik fiyat
 def get_nightly_price(reservation):
 
     if reservation.get("nightly_price"):
         return float(reservation["nightly_price"])
 
-    # Eski kayıtlarda yalnızca toplam tutar vardır
     nights = count_nights(reservation["check_in"], reservation["check_out"])
     return float(reservation.get("total_price", 0)) / max(nights, 1)
 
@@ -76,14 +67,12 @@ def get_reservation(reservation_id):
     return reservations_collection.find_one({"_id": ObjectId(reservation_id)})
 
 
-# Tüm rezervasyonları getir
 def get_all_reservations():
     return list(
         reservations_collection.find().sort("created_at", -1)
     )
 
 
-# Müşterinin veya odanın süren ya da gelecek rezervasyonu var mı?
 def has_active_reservation(query):
 
     return reservations_collection.find_one({
@@ -98,7 +87,6 @@ def has_active_reservation(query):
     }) is not None
 
 
-# Odada şu anda konaklayan var mı?
 def is_room_in_use(room_number):
 
     return reservations_collection.find_one({
@@ -107,7 +95,6 @@ def is_room_in_use(room_number):
     }) is not None
 
 
-# Verilen tarihlerde dolu olan oda numaraları
 def get_busy_rooms(check_in, check_out, exclude_id=None):
 
     query = {
@@ -123,7 +110,6 @@ def get_busy_rooms(check_in, check_out, exclude_id=None):
         r.get("room_number") for r in reservations_collection.find(query)
     }
 
-    # Çıkışı geciken konuk odadan ayrılmadı: oda bugün için hâlâ dolu
     if check_in <= today_text():
         overdue = {"status": STAYING, "check_out": {"$lt": today_text()}}
 
@@ -138,7 +124,6 @@ def get_busy_rooms(check_in, check_out, exclude_id=None):
     return busy
 
 
-# Tarih, oda, kapasite ve çakışma kurallarının tamamı
 def check_booking(
     room, check_in, check_out, guest_count,
     exclude_id=None, check_past=True
@@ -164,7 +149,6 @@ def check_booking(
     return None
 
 
-# Konuk şu anda odaya alınabilir mi?
 def check_arrival(room, check_in, check_out):
 
     if not room:
@@ -183,7 +167,6 @@ def check_arrival(room, check_in, check_out):
     }.get(room.get("status"))
 
 
-# Rezervasyon ekle. status "Konaklıyor" ise konuk hemen odaya alınır.
 @locked
 def add_reservation(
     customer_id, room_number, check_in, check_out,
@@ -227,7 +210,6 @@ def add_reservation(
     return True, "Rezervasyon başarıyla oluşturuldu."
 
 
-# Rezervasyon güncelle
 @locked
 def update_reservation(
     reservation_id, customer_id, room_number,
@@ -263,7 +245,6 @@ def update_reservation(
 
     room = rooms_collection.find_one({"room_number": room_number})
 
-    # Giriş tarihi değişmediyse başlamış rezervasyon da düzenlenebilir
     error = check_booking(
         room, check_in, check_out, guest_count,
         exclude_id=reservation_id,
@@ -273,7 +254,6 @@ def update_reservation(
     if error:
         return False, error
 
-    # Oda değişmedikçe anlaşılan fiyat korunur
     if room_number == reservation.get("room_number"):
         price = get_nightly_price(reservation)
     else:
@@ -315,7 +295,6 @@ def _set_status(reservation, status, **changes):
     )
 
 
-# Konuk geldi: rezervasyon "Konaklıyor", oda "Dolu" olur
 @locked
 def check_in_guest(reservation_id):
 
@@ -341,14 +320,12 @@ def check_in_guest(reservation_id):
     return True, "Konuk girişi yapıldı."
 
 
-# Bugün çıkış yapılırsa kalınan gece ve ödenecek tutar (en az 1 gece)
 def get_bill(reservation):
 
     nights = max(count_nights(reservation["check_in"], today_text()), 1)
     return nights, nights * get_nightly_price(reservation)
 
 
-# Konuk ayrıldı: rezervasyon "Tamamlandı", oda "Temizlikte" olur
 def check_out_guest(reservation_id):
 
     reservation = get_reservation(reservation_id)
@@ -373,7 +350,6 @@ def check_out_guest(reservation_id):
     return True, "Konuk çıkışı yapıldı. Oda temizliğe alındı."
 
 
-# Henüz gelmemiş konuğun rezervasyonunu iptal et
 def cancel_reservation(reservation_id):
 
     reservation = get_reservation(reservation_id)
@@ -386,7 +362,6 @@ def cancel_reservation(reservation_id):
     return True, "Rezervasyon iptal edildi."
 
 
-# Rezervasyon sil
 def delete_reservation(reservation_id):
 
     reservation = get_reservation(reservation_id)
@@ -397,7 +372,6 @@ def delete_reservation(reservation_id):
     if reservation.get("status") == STAYING:
         return False, "Konuk otelde. Silmeden önce çıkışını yapın."
 
-    # Tamamlanan konaklama gelir kaydıdır; silinirse rapor eksilir
     if reservation.get("status") == COMPLETED:
         return False, "Tamamlanan rezervasyon gelir kaydıdır, silinemez."
 
@@ -406,7 +380,6 @@ def delete_reservation(reservation_id):
     return True, "Rezervasyon silindi."
 
 
-# Ana sayfadaki günlük özet
 def get_today_summary():
 
     today = today_text()

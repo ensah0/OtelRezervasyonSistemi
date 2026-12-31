@@ -9,11 +9,9 @@ from database import users_collection
 from datetime import datetime
 from database import settings_collection, rooms_collection
 
-# İlk açılışta oluşturulan yönetici hesabının şifresi
 DEFAULT_PASSWORD = "admin123"
 
 
-# Fiyat belirlenmemişse temel fiyatın kaç katı alınacağı
 PRICE_FACTORS = {
     "Tek Kişilik": 1.0,
     "Çift Kişilik": 1.35,
@@ -61,14 +59,12 @@ def update_settings(hotel_name, address, email):
     return True
 
 
-# Oda tipine göre gecelik fiyatlar (TL)
 def get_room_prices():
 
     settings = get_settings()
     base = float(settings.get("nightly_price", 2800))
     saved = settings.get("room_prices", {})
 
-    # Başlangıç fiyatı 100 TL'ye yuvarlanır
     return {
         room_type: float(
             saved.get(room_type) or max(round(base * factor, -2), 100)
@@ -77,8 +73,6 @@ def get_room_prices():
     }
 
 
-# Tip fiyatlarını kaydet ve o tipteki odalara uygula. Oda sayfasından özel
-# fiyat verilmiş odalar değişmez. (güncellenen, özel fiyatlı) sayısını döndürür.
 def update_room_prices(prices):
 
     old_prices = get_room_prices()
@@ -108,7 +102,6 @@ def update_room_prices(prices):
     return updated, special
 
 
-# Dil, para birimi ve tema tercihlerini kaydet
 def update_preferences(language, currency, theme, exchange_rate=None):
 
     changes = {
@@ -118,7 +111,6 @@ def update_preferences(language, currency, theme, exchange_rate=None):
         "updated_at": datetime.now()
     }
 
-    # Her döviz kendi kuruyla saklanır (1 birim = kaç TL)
     if exchange_rate:
         changes[f"exchange_rates.{currency}"] = float(exchange_rate)
 
@@ -129,7 +121,6 @@ def update_preferences(language, currency, theme, exchange_rate=None):
     )
 
 
-# Şifreyi güvenli şekilde hashle
 def hash_password(password, salt=None):
 
     if salt is None:
@@ -145,7 +136,6 @@ def hash_password(password, salt=None):
     return salt, hashed
 
 
-# Kullanıcıyı getir
 def get_user(username):
 
     return users_collection.find_one({
@@ -153,7 +143,6 @@ def get_user(username):
     })
 
 
-# Yönetici hesabını getir (kullanıcı adı değişmiş olabilir)
 def get_admin_user():
 
     return users_collection.find_one(
@@ -162,7 +151,6 @@ def get_admin_user():
     )
 
 
-# Şifre doğrula
 def verify_password(username, password):
 
     user = get_user(username)
@@ -181,8 +169,6 @@ def verify_password(username, password):
     )
 
 
-# Giriş bilgilerini doğrula. Yönetici ve personel hesapları giriş yapabilir;
-# eski sürümün kendiliğinden yeniden açtığı "admin" kaydı kabul edilmez.
 def verify_login(username, password):
 
     user = get_user(username)
@@ -197,7 +183,6 @@ def verify_login(username, password):
     return verify_password(username, password)
 
 
-# Kullanıcı adı kuralları; sorun yoksa None döner
 def check_username(username, user=None):
 
     if not re.fullmatch(r"[\w.]{3,20}", username):
@@ -208,7 +193,6 @@ def check_username(username, user=None):
         if not user or u["_id"] != user["_id"]
     ]
 
-    # "admin" adı yalnızca yönetici hesabına ayrılmıştır
     if not user or user.get("role") != "admin":
         taken.append("admin")
 
@@ -218,7 +202,6 @@ def check_username(username, user=None):
     return None
 
 
-# Yeni personel hesabı aç. Yönetici şifresiyle onaylanmalıdır.
 def create_user(username, password, confirm, admin_password):
 
     error = check_username(username)
@@ -249,7 +232,6 @@ def create_user(username, password, confirm, admin_password):
     return True, "Hesap oluşturuldu. Giriş yapabilirsiniz."
 
 
-# Kullanıcı şifresini güncelle
 def update_user_password(username, new_password):
 
     salt, hashed = hash_password(new_password)
@@ -266,10 +248,8 @@ def update_user_password(username, new_password):
 
     return result.modified_count > 0
 
-# İlk yönetici hesabını oluştur
 def create_default_admin():
 
-    # Kullanıcı adı değiştirildiyse varsayılan hesap yeniden açılmaz
     if get_admin_user() or get_user("admin"):
         return
 
@@ -282,7 +262,6 @@ def create_default_admin():
         "role": "admin"
     })
 
-# Kullanıcı adı ve şifreyi güncelle
 def update_user_credentials(
     current_username,
     current_password,
@@ -307,7 +286,6 @@ def update_user_credentials(
         "username": new_username
     }
 
-    # Yeni şifre girilmişse hashleyerek kaydet
     if new_password:
         salt, hashed = hash_password(new_password)
 

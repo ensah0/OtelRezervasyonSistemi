@@ -37,7 +37,6 @@ class RoomPage:
         self.load_rooms()
         self.update_statistics()
 
-    # Tablo ayarları
     def setup_table(self):
 
         self.table.setColumnCount(6)
@@ -63,7 +62,6 @@ class RoomPage:
             self.select_room
         )
 
-    # Sütun başlıklarını etkin dilde yaz
     def retranslate(self):
 
         self.ui.tblRooms.setHorizontalHeaderLabels([
@@ -75,7 +73,6 @@ class RoomPage:
             tr("Açıklama")
         ])
 
-    # Buton bağlantıları
     def connect_buttons(self):
 
         self.ui.btnAddRoom.clicked.connect(self.add)
@@ -89,13 +86,10 @@ class RoomPage:
             self.search
         )
 
-    # Odaları tabloya yükle
     def load_rooms(self):
 
-        # Arama kutusu doluysa süzgeç korunur
         self.search(self.ui.txtSearchRoom.text())
 
-    # Verilen odaları tabloya yaz
     def fill_table(self, rooms):
 
         self.table.setRowCount(0)
@@ -114,7 +108,6 @@ class RoomPage:
                 room.get("description", "")
             ]
 
-            # Formda ve kayıtta kullanılan özgün değerler
             raw_values = {
                 1: room.get("room_type", ""),
                 3: room.get("price", 0),
@@ -130,7 +123,6 @@ class RoomPage:
 
                 self.table.setItem(row, column, item)
 
-    # İstatistikleri güncelle
     def update_statistics(self):
 
         stats = get_room_statistics()
@@ -151,7 +143,6 @@ class RoomPage:
             str(stats["unavailable"])
         )
 
-    # Yeni oda ekle
     def add(self):
 
         room_number = self.ui.txtRoomNumber_2.text().strip()
@@ -209,7 +200,6 @@ class RoomPage:
                 tr("Bu oda numarası zaten kayıtlı.")
             )
 
-    # Tablo üzerinden oda seç
     def select_room(self):
 
         row = self.table.currentRow()
@@ -223,7 +213,6 @@ class RoomPage:
             self.selected_room_number
         )
 
-        # Oda numarası kayıtlı odada değiştirilemez
         self.ui.txtRoomNumber_2.setReadOnly(True)
 
         self.update_status_options(
@@ -253,7 +242,6 @@ class RoomPage:
             self.table.item(row, 5).text()
         )
 
-    # Oda güncelle
     def update(self):
 
         if not self.selected_room_number:
@@ -280,7 +268,6 @@ class RoomPage:
             )
             return
 
-        # Konuk varken oda zaten "Dolu" kalır
         error, warning = check_room_change(
             self.selected_room_number, capacity, status
         )
@@ -322,7 +309,6 @@ class RoomPage:
                 tr("Oda güncellenemedi.")
             )
 
-    # Oda sil
     def delete(self):
 
         if not self.selected_room_number:
@@ -354,7 +340,6 @@ class RoomPage:
             self.update_statistics()
             self.clear_form()
 
-    # Arama
     def search(self, text):
 
         text = fold(text)
@@ -368,7 +353,6 @@ class RoomPage:
             ]))
         ])
 
-    # Temizliği biten odayı boşa çıkar
     def finish_cleaning(self):
 
         if self.selected_room_number and finish_cleaning(
@@ -378,7 +362,6 @@ class RoomPage:
             self.update_statistics()
             self.clear_form()
 
-    # "Dolu" durumu elle seçilemez, konuk girişiyle oluşur
     def update_status_options(self, status, in_use=False):
 
         combo = self.ui.cmbRoomStatus
@@ -389,7 +372,6 @@ class RoomPage:
 
         self.ui.btnFinishCleaning.setEnabled(status == "Temizlikte")
 
-    # Oda tipi seçilince tipin fiyatını ve kapasitesini getir
     def type_selected(self):
 
         self.set_type_price()
@@ -401,21 +383,18 @@ class RoomPage:
         if capacity:
             self.ui.cmbCapacity.setCurrentText(capacity)
 
-    # Seçili oda tipinin Ayarlar'daki fiyatı
     def set_type_price(self):
 
         self.set_price(
             get_room_prices()[self.ui.cmbRoomType.currentData()]
         )
 
-    # Formdaki gecelik fiyatı ayarla (TL saklanır, seçili birimde gösterilir)
     def set_price(self, price):
 
         self.price = float(price or 0)
         self.price_text = currency.edit_text(self.price)
         self.ui.txtRoomPrice.setText(self.price_text)
 
-    # Fiyata dokunulmadıysa kur yuvarlaması kayıtlı tutarı bozmasın
     def read_price(self):
 
         text = self.ui.txtRoomPrice.text().strip()
@@ -429,7 +408,6 @@ class RoomPage:
 
         return price
 
-    # Formu temizle
     def clear_form(self):
 
         self.ui.txtRoomNumber_2.clear()

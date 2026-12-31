@@ -48,12 +48,11 @@ def identity(name, role):
     return row, picture, title, subtitle
 
 
-# Sol alttaki hesap kartı
 class UserCard(QPushButton):
 
     def __init__(self, username, role, on_logout, on_quit):
         super().__init__()
-        self.username = username   # güncel adı döndüren fonksiyon
+        self.username = username
         self.role = role
         self.on_logout = on_logout
         self.on_quit = on_quit
@@ -114,7 +113,6 @@ class UserCard(QPushButton):
             button = QPushButton(tr(text), objectName=name)
             button.setCursor(Qt.PointingHandCursor)
             button.setAutoDefault(False)
-            # Önce panel kapanır, sonra işlem çalışır
             button.clicked.connect(
                 lambda _, a=action: (panel.close(), QTimer.singleShot(0, a))
             )
@@ -126,6 +124,5 @@ class UserCard(QPushButton):
     def open_panel(self):
         panel = self.panel()
         panel.adjustSize()
-        # Panel kartın hemen üstünde açılır
         panel.move(self.mapToGlobal(QPoint(0, -panel.height() - 6)))
         panel.show()

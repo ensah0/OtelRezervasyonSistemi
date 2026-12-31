@@ -18,7 +18,6 @@ class QuickReservation:
         self.setup_form()
         self.connect_signals()
 
-    # Formu her açılışta güncel verilerle sıfırla
     def setup_form(self):
 
         fill_customers(self.ui.txtCustomerChoose)
@@ -34,7 +33,6 @@ class QuickReservation:
         self.ui.txtRoomChose.setCurrentIndex(0)
         self.load_rooms()
 
-    # Sinyal bağlantıları
     def connect_signals(self):
 
         self.ui.dateCheckIn.dateChanged.connect(
@@ -51,13 +49,11 @@ class QuickReservation:
         self.ui.pushButton.clicked.connect(self.ui.reject)
         self.ui.pushButton_2.clicked.connect(self.save_reservation)
 
-    # Seçilen tarihlerde boş olan odaları listele
     def load_rooms(self):
 
         self.rooms = fill_rooms(self.ui, self.ui.txtRoomChose)
         self.calculate_price()
 
-    # Fiyat ve konaklama günü hesaplama
     def calculate_price(self):
 
         room = self.rooms.get(self.ui.txtRoomChose.currentData(), {})
@@ -69,7 +65,6 @@ class QuickReservation:
         self.ui.lblPrice.setText(money(nights * float(room.get("price", 0))))
         self.ui.lblStayDays.setText(tr("{} gece").format(nights))
 
-    # Rezervasyonu kaydet
     def save_reservation(self):
 
         customer_id = selected_customer(self.ui.txtCustomerChoose)

@@ -7,7 +7,6 @@ from models.migration import KNOWN, get_pending, resolve
 from ui.i18n import format_date, tr
 
 
-# Durumu belirsiz eski kayıtları yöneticiye sorar
 def review_pending(window, settings_page, on_change):
     pending = get_pending()
 

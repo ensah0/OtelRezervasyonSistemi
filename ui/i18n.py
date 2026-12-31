@@ -3,7 +3,7 @@ from PyQt5.QtWidgets import (
 )
 
 language = "Türkçe"
-_texts = []   # [okuyucu, yazıcı, özgün metin, son yazılan]
+_texts = []
 
 _PAIRS = r"""Otel Yönetim Sistemi=Hotel Management System
 + Hızlı Rezervasyon=+ Quick Reservation
@@ -330,7 +330,6 @@ def _add(read, write):
         _texts.append([read, write, text, text])
 
 
-# Arayüz dosyasındaki özgün metinleri saklar
 def register(root):
     for w in [root] + root.findChildren(QWidget):
         _add(w.windowTitle, w.setWindowTitle)
@@ -353,7 +352,6 @@ def apply(name):
     language = name
     for entry in _texts:
         read, write, original, last = entry
-        # Kodun sonradan değiştirdiği metinlere dokunulmaz
         if read() == last:
             entry[3] = tr(original)
             write(entry[3])

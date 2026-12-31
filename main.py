@@ -2,7 +2,6 @@ import os
 import sys
 from datetime import datetime
 
-# Program hangi klasörden başlatılırsa başlatılsın dosyalar bulunsun
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 import resources_rc
@@ -32,13 +31,11 @@ animations.install(app)
 window = uic.loadUi("ui/main_window.ui")
 fast_reservation_dialog = uic.loadUi("ui/new_reservation.ui")
 
-# Özgün metin ve stiller, sayfalar bunları değiştirmeden önce saklanır
 for root in (window, fast_reservation_dialog):
     i18n.register(root)
     theme.register(root)
 
 
-# Beklenmeyen hatada uygulama kapanmasın, kullanıcı uyarılsın
 def show_error(error_type, error, trace):
     sys.__excepthook__(error_type, error, trace)
     QtWidgets.QMessageBox.critical(
@@ -51,7 +48,6 @@ sys.excepthook = show_error
 days = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 
 
-# Eski sürümün kayıtlarını giriş/çıkış akışına taşı (yalnızca bir kez)
 migrate()
 
 reservation_page = ReservationPage(window)
@@ -65,14 +61,12 @@ room_chart = None
 page_title = "Ana Sayfa"
 
 
-# Program gece açık kalsa da doğru gün görünsün
 def show_date():
     today = QDate.currentDate()
     window.lblWelcomeDate.setText(today.toString("dd.MM.yyyy"))
     window.lblWelcomeDay.setText(tr(days[today.dayOfWeek() - 1]))
 
 
-# Ana sayfayı ve oda listesini yenile
 def refresh_all():
     global room_chart
 
@@ -181,7 +175,6 @@ def open_customers_page():
      )
 
 def open_room_page():
-    # Listede görünmeyen eski bir seçim silme/güncellemeye karışmasın
     room_page.load_rooms()
     room_page.update_statistics()
     room_page.clear_form()
@@ -192,7 +185,6 @@ def open_room_page():
     )
 
 def open_reservations_page():
-    # Müşteri adı gibi değişiklikler listeye yansısın
     reservation_page.load_reservations()
     reservation_page.clear_form()
     change_page(
@@ -234,7 +226,6 @@ home_page.on_view = view_reservation
 reservation_page.on_change = refresh_all
 
 
-# Dil, para birimi veya tema değişince kodla yazılan her şeyi yenile
 def refresh_texts():
     window.lblPageTitle.setText(tr(page_title))
     settings_page.show_welcome()
@@ -245,11 +236,9 @@ def refresh_texts():
 
     room_page.set_price(room_page.price)
 
-    # Para birimi ve dil rapora da yansısın
     report_page.retranslate()
     report_page.load_report()
 
-    # Listeleri, istatistikleri ve oda grafiğini de yeniden çizer
     reservation_page.load_reservations()
     reservation_page.clear_form()
 
@@ -263,7 +252,6 @@ def logout():
     ) != QtWidgets.QMessageBox.Yes:
         return
 
-    # Ana pencere gizliyken giriş ekranı kapanınca uygulama kapanmasın
     app.setQuitOnLastWindowClosed(False)
     window.hide()
     settings_page.load_user_settings()
@@ -292,7 +280,6 @@ settings_page.on_user_change = user_card.refresh
 settings_page.on_preferences_change = refresh_texts
 settings_page.apply_preferences()
 
-# Giriş yapılmadan ana pencere açılmaz
 login_dialog = LoginDialog()
 if login_dialog.exec_() != LoginDialog.Accepted:
     sys.exit(0)

@@ -5,7 +5,7 @@ from PyQt5.QtGui import QColor, QPalette
 from PyQt5.QtWidgets import QApplication, QWidget
 
 dark = False
-_sheets = []   # [widget, özgün stil, son yazılan]
+_sheets = []
 
 
 def color(value, text=False):

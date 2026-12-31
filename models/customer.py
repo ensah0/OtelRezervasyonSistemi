@@ -9,7 +9,6 @@ def is_valid_email(email):
     return re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email) is not None
 
 
-# Müşteri bilgilerini denetle; sorun yoksa None döner
 def check_customer(
     full_name, phone, email, identity_number, check_identity=True
 ):
@@ -17,7 +16,6 @@ def check_customer(
     if not full_name or not identity_number:
         return "Ad soyad ve TC kimlik numarası zorunludur."
 
-    # 11 haneli TC kimlik numarası veya harf içeren pasaport numarası
     if check_identity and not (
         re.fullmatch(r"[1-9][0-9]{10}", identity_number)
         or re.fullmatch(r"(?=.*[A-Za-z])[A-Za-z0-9]{5,20}", identity_number)
@@ -33,7 +31,6 @@ def check_customer(
     return None
 
 
-# Yeni müşteri ekle
 def add_customer(full_name, phone, email, identity_number, address):
 
     if customers_collection.find_one({
@@ -52,7 +49,6 @@ def add_customer(full_name, phone, email, identity_number, address):
 
     result = customers_collection.insert_one(customer)
 
-    # Müşteri numarası oluştur
     customer_no = str(result.inserted_id)[-6:].upper()
 
     customers_collection.update_one(
@@ -63,7 +59,6 @@ def add_customer(full_name, phone, email, identity_number, address):
     return True
 
 
-# Tüm müşterileri getir
 def get_all_customers():
 
     return list(
@@ -71,7 +66,6 @@ def get_all_customers():
     )
 
 
-# Müşteri güncelle
 def update_customer(
     identity_number, full_name, phone, email, address, new_identity_number
 ):
@@ -94,7 +88,6 @@ def update_customer(
         }
     )
 
-    # Değişikliği rezervasyonlara da yansıt
     reservations_collection.update_many(
         {"identity_number": identity_number},
         {
@@ -108,10 +101,8 @@ def update_customer(
     return result.matched_count > 0
 
 
-# Müşteri sil
 def delete_customer(identity_number):
 
-    # Süren veya gelecekteki rezervasyonu olan müşteri silinmez
     if has_active_reservation({"identity_number": identity_number}):
         return False
 
@@ -122,7 +113,6 @@ def delete_customer(identity_number):
     return result.deleted_count > 0
 
 
-# Toplam müşteri sayısı
 def get_total_customers():
 
     return customers_collection.count_documents({})

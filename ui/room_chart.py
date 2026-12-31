@@ -33,7 +33,6 @@ class DonutChart(QWidget):
         self.progress = 1.0
         self.anim = None
 
-    # Grafik her göründüğünde dilimler dolarak çizilir
     def showEvent(self, event):
 
         if self.anim:
@@ -76,11 +75,9 @@ class DonutChart(QWidget):
 
             start_angle += angle
 
-        # Grafiğin ortasını zemin rengiyle doldur
         painter.setBrush(QColor(theme.color("#FFFFFF")))
         painter.drawEllipse(QRectF(72, 47, 76, 76))
 
-        # Doluluk yüzdesi
         occupied_percentage = round(
             self.values[1] / total * 100
         )
@@ -149,7 +146,6 @@ class RoomChart(QWidget):
         main_layout.setContentsMargins(15, 15, 15, 15)
         main_layout.setSpacing(12)
 
-        # Başlık
         title = QLabel(tr("Oda Durum Dağılımı"))
         title.setStyleSheet(theme.css("""
             font-size: 17px;
@@ -172,7 +168,6 @@ class RoomChart(QWidget):
 
         main_layout.addWidget(description)
 
-        # Pasta grafiği
         chart = DonutChart(*self.values)
 
         main_layout.addWidget(
@@ -180,7 +175,6 @@ class RoomChart(QWidget):
             alignment=Qt.AlignCenter
         )
 
-        # Durum kartları
         grid = QGridLayout()
         grid.setSpacing(8)
 
@@ -240,7 +234,6 @@ class RoomChart(QWidget):
 
         main_layout.addLayout(grid)
 
-        # Oda yönetimi butonu
         btn_manage = QPushButton(tr("Tüm Odaları Yönet  →"))
 
         btn_manage.setFixedHeight(38)

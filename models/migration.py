@@ -11,7 +11,6 @@ from models.reservation import (
 KNOWN = [WAITING, STAYING, COMPLETED, CANCELLED]
 
 
-# Yalnızca yazım farkları düzeltilir; başka hiçbir durum tahmin edilmez
 def migrate():
     names = {s.replace("İ", "i").lower(): s for s in KNOWN}
     names["iptal edildi"] = CANCELLED
@@ -25,7 +24,6 @@ def migrate():
             )
 
 
-# Onay bekleyenler: tanınmayanlar ve önceki sürümün tahminle çevirdikleri
 def get_pending():
     return [
         r for r in reservations_collection.find()
@@ -34,7 +32,6 @@ def get_pending():
     ]
 
 
-# Yöneticinin seçtiği durumu uygular
 def resolve(reservation_id, status):
     r = reservations_collection.find_one({"_id": ObjectId(reservation_id)})
     number = r.get("room_number")

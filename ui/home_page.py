@@ -35,7 +35,6 @@ class HomePage:
             QAbstractItemView.NoEditTriggers
         )
 
-    # Sütun başlıklarını etkin dilde yaz
     def retranslate(self):
 
         self.ui.tblLast7Reservations.setHorizontalHeaderLabels([
@@ -47,7 +46,6 @@ class HomePage:
             tr("Hızlı İşlem")
         ])
 
-    # Bugün yapılacak girişler ve çıkışlar
     def show_today(self):
 
         summary = get_today_summary()
@@ -72,7 +70,6 @@ class HomePage:
 
         self.ui.tblLast7Reservations.setRowCount(0)
 
-        # Konaklaması son 7 güne (bugün dahil) denk gelenler
         today = datetime.now().date()
         first = str(today - timedelta(days=7))
 

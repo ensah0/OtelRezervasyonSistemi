@@ -28,7 +28,6 @@ class CustomerPage:
         self.connect_buttons()
         self.load_customers()
 
-    # Tablo ayarları
     def setup_table(self):
 
         self.table.setColumnCount(6)
@@ -51,7 +50,6 @@ class CustomerPage:
             self.select_customer
         )
 
-    # Sütun başlıklarını etkin dilde yaz
     def retranslate(self):
 
         self.table.setHorizontalHeaderLabels([
@@ -63,7 +61,6 @@ class CustomerPage:
             tr("Kayıt Tarihi")
         ])
 
-    # Buton bağlantıları
     def connect_buttons(self):
 
         self.ui.btnAddCustomer.clicked.connect(
@@ -86,13 +83,10 @@ class CustomerPage:
             self.search
         )
 
-    # Müşterileri tabloya yükle
     def load_customers(self):
 
-        # Arama kutusu doluysa süzgeç korunur
         self.search(self.ui.txtSearchCustomer.text())
 
-    # Verilen müşterileri tabloya yaz
     def fill_table(self, customers):
 
         self.table.setRowCount(0)
@@ -128,7 +122,6 @@ class CustomerPage:
                     item
                 )
 
-    # Bilgilerde sorun varsa uyarı göster
     def show_problem(self, full_name, phone, email, identity, old_identity=None):
 
         problem = check_customer(
@@ -141,7 +134,6 @@ class CustomerPage:
 
         return problem is not None
 
-    # Yeni müşteri ekle
     def add(self):
 
         full_name = self.ui.txtCustomerFullName.text().strip()
@@ -180,7 +172,6 @@ class CustomerPage:
                 tr("Bu TC kimlik numarası zaten kayıtlı.")
             )
 
-    # Tablodan müşteri seç
     def select_customer(self):
 
         row = self.table.currentRow()
@@ -208,7 +199,6 @@ class CustomerPage:
             self.selected_identity_number
         )
 
-        # Adres bilgisini MongoDB'den al
         customer = next(
             (
                 c for c in get_all_customers()
@@ -222,7 +212,6 @@ class CustomerPage:
                 customer.get("address", "")
             )
 
-    # Müşteri güncelle
     def update(self):
 
         if not self.selected_identity_number:
@@ -276,7 +265,6 @@ class CustomerPage:
                 tr("Bu TC kimlik numarası zaten kayıtlı.")
             )
 
-    # Müşteri sil
     def delete(self):
 
         if not self.selected_identity_number:
@@ -320,7 +308,6 @@ class CustomerPage:
                     tr("Bu müşterinin süren veya gelecek rezervasyonu var.")
                 )
 
-    # Müşteri arama
     def search(self, text):
 
         text = fold(text)
@@ -335,7 +322,6 @@ class CustomerPage:
             ]))
         ])
 
-    # Formu temizle
     def clear_form(self):
 
         self.ui.txtCustomerFullName.clear()

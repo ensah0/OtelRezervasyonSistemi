@@ -42,12 +42,10 @@ def reset_dates(ui):
         widget.setDate(date)
 
 
-# Çıkış en erken girişten bir gün sonra olabilir
 def follow_check_in(ui):
     ui.dateCheckOut.setMinimumDate(ui.dateCheckIn.date().addDays(1))
 
 
-# Seçilen tarihlerde uygun odaları listeler; {oda no: oda} döndürür
 def fill_rooms(ui, combo, exclude_id=None):
     check_in = date_text(ui.dateCheckIn)
     busy = get_busy_rooms(check_in, date_text(ui.dateCheckOut), exclude_id)

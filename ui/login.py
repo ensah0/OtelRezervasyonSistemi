@@ -78,7 +78,6 @@ class LoginDialog(QDialog):
         header.setFixedWidth(380)
         self.username.setFocus()
 
-    # Alanlar, ana düğme ve diğer sayfaya geçiş bağlantısı
     def page(self, names, action_text, action, link_text, link_action):
         page = QWidget()
         form = QVBoxLayout(page)

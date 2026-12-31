@@ -57,7 +57,6 @@ class ReportPage:
 
         self.table.setHorizontalHeaderLabels(self.headers())
 
-    # Başlangıç bitişi geçerse diğer tarih de ona çekilir
     def start_changed(self, date):
 
         if date > self.ui.dateReportEnd.date():
@@ -77,7 +76,6 @@ class ReportPage:
             self.ui.dateReportEnd.date().toString("yyyy-MM-dd")
         )
 
-    # Özet kartlarında ve PDF'te kullanılan değerler
     def summary(self):
 
         total = sum(convert(s["total"], s["rates"]) for s in self.stays)
@@ -148,7 +146,6 @@ class ReportPage:
 
     def export_pdf(self):
 
-        # Ekran açıkken değişen kayıtlar da rapora girsin
         self.load_report()
 
         start, end = self.period()
@@ -166,7 +163,6 @@ class ReportPage:
         if not path.lower().endswith(".pdf"):
             path += ".pdf"
 
-        # Dosya başka programda açıksa veya klasöre yazılamıyorsa uyar
         try:
             with open(path, "ab"):
                 pass

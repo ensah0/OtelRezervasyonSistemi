@@ -41,7 +41,6 @@ class _Overlay(QWidget):
         self.deleteLater()
 
 
-# Eski görüntüden yeni görüntüye yumuşak geçiş
 class _Transition(_Overlay):
 
     def __init__(self, parent, old, new, slide):
@@ -58,7 +57,6 @@ class _Transition(_Overlay):
         )
 
 
-# change() çağrısının ekranda yaptığı değişikliği animasyonla gösterir
 def transition(window, target, change, slide=40, duration=280):
     for old_overlay in target.findChildren(QWidget, "transition"):
         old_overlay.setObjectName("")
@@ -80,7 +78,6 @@ def transition(window, target, change, slide=40, duration=280):
     overlay.start(duration)
 
 
-# Tıklanan noktadan yayılan dalga
 class _Ripple(_Overlay):
 
     def __init__(self, button, center):
@@ -113,7 +110,6 @@ class _Effects(QObject):
         return False
 
 
-# Pencereyi saydamdan görünüre getirir
 def fade_in(window, duration=250):
     anim = QPropertyAnimation(window, b"windowOpacity", window)
     anim.setStartValue(0.0)
