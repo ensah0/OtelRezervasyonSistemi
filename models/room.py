@@ -78,6 +78,7 @@ def update_room(room_number, room_type, capacity, price, status, description):
     if not room or check_room_change(room_number, capacity, status)[0]:
         return False
 
+    # İçinde konuk olan oda, çıkış yapılana kadar dolu kalır
     if is_room_in_use(room_number):
         status = "Dolu"
 

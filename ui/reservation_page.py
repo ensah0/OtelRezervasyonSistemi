@@ -173,6 +173,7 @@ class ReservationPage:
         number = self.ui.cmbReservationRoom.currentData()
 
         if self.selected and number == self.selected.get("room_number"):
+            # Oda değişmedikçe anlaşılan fiyat geçerlidir
             price = get_nightly_price(self.selected)
         elif number in self.rooms:
             price = float(self.rooms[number].get("price", 0))

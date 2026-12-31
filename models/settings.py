@@ -193,6 +193,7 @@ def check_username(username, user=None):
         if not user or u["_id"] != user["_id"]
     ]
 
+    # "admin" adı yalnızca yönetici hesabına ayrılmıştır
     if not user or user.get("role") != "admin":
         taken.append("admin")
 

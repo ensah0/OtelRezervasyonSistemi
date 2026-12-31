@@ -1,9 +1,0 @@
-<RCC>
-    <qresource prefix="/icons">
-        <file alias="bed_blue.png">resources/bed_blue.png</file>
-        <file alias="bed_green.png">resources/bed_green.png</file>
-        <file alias="bed_red.png">resources/bed_red.png</file>
-        <file alias="bed_orange.png">resources/bed_orange.png</file>
-        <file alias="calendar.png">resources/calendar.png</file>
-    </qresource>
-</RCC>

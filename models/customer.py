@@ -65,7 +65,6 @@ def get_all_customers():
         customers_collection.find().sort("created_at", -1)
     )
 
-
 def update_customer(
     identity_number, full_name, phone, email, address, new_identity_number
 ):

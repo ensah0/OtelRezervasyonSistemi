@@ -230,7 +230,6 @@ class CustomerPage:
         identity_number = self.ui.txtCustomerIdentity.text().strip()
         address = self.ui.txtCustomerAddress.toPlainText().strip()
 
-        # Eski kayıtlardaki TC numarası değişmedikçe yeniden denetlenmez
         if self.show_problem(
             full_name, phone, email,
             identity_number, self.selected_identity_number
