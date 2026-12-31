@@ -108,7 +108,6 @@ class RoomPage:
                 room.get("description", "")
             ]
 
-            # Formda ve kayıtta kullanılan özgün değerler
             raw_values = {
                 1: room.get("room_type", ""),
                 3: room.get("price", 0),

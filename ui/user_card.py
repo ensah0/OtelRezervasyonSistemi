@@ -33,7 +33,6 @@ def avatar(name):
 
 
 def identity(name, role):
-    """Avatar, kullanıcı adı ve rol satırı."""
     row = QHBoxLayout()
     row.setSpacing(10)
     texts = QVBoxLayout()
@@ -52,7 +51,7 @@ class UserCard(QPushButton):
 
     def __init__(self, username, role, on_logout, on_quit):
         super().__init__()
-        self.username = username   # güncel adı döndüren fonksiyon
+        self.username = username
         self.role = role
         self.on_logout = on_logout
         self.on_quit = on_quit

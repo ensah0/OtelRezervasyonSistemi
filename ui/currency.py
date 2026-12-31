@@ -3,7 +3,7 @@ import re
 from ui import i18n
 
 SYMBOLS = {"TRY": "₺", "USD": "$", "EUR": "€"}
-_code, _rate = "TRY", 1.0   # 1 birim döviz = _rate TL
+_code, _rate = "TRY", 1.0
 
 
 def configure(code, rate=None):

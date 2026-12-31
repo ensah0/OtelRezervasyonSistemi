@@ -92,7 +92,6 @@ class _Ripple(_Overlay):
         clip.addRoundedRect(QRectF(self.rect()), 8, 8)
         painter.setClipPath(clip)
         painter.setPen(Qt.NoPen)
-        # Açık ve koyu düğmelerin ikisinde de görünen gri ton
         painter.setBrush(QColor(128, 128, 128, int(110 * (1 - self.progress))))
         radius = self.progress * (self.width() + self.height())
         painter.drawEllipse(QPointF(self.center), radius, radius)
